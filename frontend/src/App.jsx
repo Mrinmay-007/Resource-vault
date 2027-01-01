@@ -23,7 +23,14 @@ export default function App() {
       .catch(() => setStatus("error"));
   }, []);
 
-  const categories = ["All", ...new Set(items.map((r) => r.category))];
+  const categories = [
+    "All",
+    ...new Set(
+      items
+        .map((r) => r.category)
+        .sort((a, b) => a.localeCompare(b))
+    ),
+  ];
   const shown = items.filter(
     (r) => (category === "All" || r.category === category) &&
       r.title.toLowerCase().includes(query.toLowerCase())
