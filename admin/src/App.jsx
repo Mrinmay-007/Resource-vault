@@ -116,7 +116,7 @@ function Dashboard({ auth, onLogout }) {
       </header>
       <form onSubmit={upload}>
         <label>Title<input name="title" maxLength="200" required /></label>
-        <label>Category<input name="category" maxLength="80" list="categories" placeholder="General" /></label>
+        <label>Category<input name="category" maxLength="80" list="categories" placeholder="General" title="Use Private to lock a resource category" /></label>
         <datalist id="categories">{categories.map((c) => <option key={c} value={c} />)}</datalist>
         <label>File (up to 10 MB)<input name="file" type="file" required /></label>
         <button className="primary" disabled={busy}>Upload</button>
@@ -129,7 +129,7 @@ function Dashboard({ auth, onLogout }) {
             {editId === r.id ? (
               <form className="edit" onSubmit={(e) => update(e, r.id)}>
                 <label>Title<input name="title" maxLength="200" defaultValue={r.title} required autoFocus /></label>
-                <label>Category<input name="category" maxLength="80" list="categories" defaultValue={r.category} /></label>
+                <label>Category<input name="category" maxLength="80" list="categories" defaultValue={r.category} title="Use Private to lock a resource category" /></label>
                 <label>Replace file (optional, up to 10 MB)<input name="file" type="file" /></label>
                 <div className="actions">
                   <button className="primary" disabled={busy}>Save changes</button>

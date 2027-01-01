@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import Viewer, { DownloadButton } from "./Viewer.jsx";
 
 const API = import.meta.env.VITE_API_URL || "http://localhost:8000";
+const PRIVATE_CATEGORY = "Private";
 
 // Cloudinary serves page 1 of a PDF as a JPG when you change the extension
 const thumb = (r) =>
@@ -15,6 +16,7 @@ export default function App() {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("All");
   const [viewing, setViewing] = useState(null);
+  const [privateUnlocked, setPrivateUnlocked] = useState(false);
 
   useEffect(() => {
     fetch(`${API}/api/resources`)
@@ -23,11 +25,30 @@ export default function App() {
       .catch(() => setStatus("error"));
   }, []);
 
+  async function unlockPrivate() {
+    const password = window.prompt("Enter the admin password to open the private category:");
+    if (!password) return;
+    try {
+      const res = await fetch(`${API}/api/private-resources`, {
+        headers: { "X-Private-Password": password },
+      });
+      if (!res.ok) throw new Error();
+      const privateItems = await res.json();
+      setItems((current) => [
+        ...current.filter((r) => r.category !== PRIVATE_CATEGORY),
+        ...privateItems,
+      ]);
+      setPrivateUnlocked(true);
+      setCategory(PRIVATE_CATEGORY);
+    } catch {
+      window.alert("Wrong password.");
+    }
+  }
+
   const categories = [
     "All",
     ...new Set(
-      items
-        .map((r) => r.category)
+      [PRIVATE_CATEGORY, ...items.map((r) => r.category)]
         .sort((a, b) => a.localeCompare(b))
     ),
   ];
@@ -44,7 +65,13 @@ export default function App() {
       </header>
       <nav aria-label="Categories">
         {categories.map((c) => (
-          <button key={c} aria-pressed={c === category} onClick={() => setCategory(c)}>{c}</button>
+          <button
+            key={c}
+            aria-pressed={c === category}
+            onClick={() => c === PRIVATE_CATEGORY && !privateUnlocked ? unlockPrivate() : setCategory(c)}
+          >
+            {c}{c === PRIVATE_CATEGORY && !privateUnlocked ? " 🔒" : ""}
+          </button>
         ))}
       </nav>
       {status === "loading" && <p>Loading resources…</p>}
